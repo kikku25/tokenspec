@@ -35,7 +35,7 @@ export function SampleCards({ state, onCopyHex }: SampleCardsProps) {
   const [segment, setSegment] = useState<'monthly' | 'annual'>('annual');
   const [notify, setNotify] = useState(true);
   const [strictTokens, setStrictTokens] = useState(true);
-  const [email, setEmail] = useState('design@acme.dev');
+  const [email, setEmail] = useState('design@kikku.me');
   const [role, setRole] = useState('design-engineer');
   const roles = state.palettes[state.mode];
   const ramp = computeTypeRamp(state);
@@ -207,7 +207,7 @@ export function SampleCards({ state, onCopyHex }: SampleCardsProps) {
             className="sc-input"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@company.com"
+            placeholder="name@kikku.me"
           />
         </div>
 

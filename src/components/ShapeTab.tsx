@@ -1,8 +1,10 @@
 import { Lock, Unlock } from 'lucide-react';
 import {
+  ALLOWED_MOTION_PRESETS,
   BOUNDS,
   type BorderStyle,
   type ElevationMode,
+  type MotionPreset,
   type RadiusConfig,
   type ShapeConfig,
   type SpacingBase,
@@ -219,10 +221,27 @@ export function ShapeTab({ shape, onSetRadius, onSetShape }: ShapeTabProps) {
           ))}
         </div>
         <div className="spacing-summary">
-          <span>xs: {shape.spacingBase}px</span>
-          <span>sm: {shape.spacingBase * 2}px</span>
-          <span>md: {shape.spacingBase * 4}px</span>
-          <span>lg: {shape.spacingBase * 6}px</span>
+          <span>xs:{shape.spacingBase}</span>
+          <span>md:{shape.spacingBase * 4}</span>
+          <span>xl:{shape.spacingBase * 8}</span>
+          <span>2xl:{shape.spacingBase * 12}</span>
+        </div>
+      </section>
+
+      <section className="inspector-block">
+        <h3 className="inspector-heading">Motion Timing</h3>
+        <div className="segmented-grid-3" role="group" aria-label="Motion curve preset">
+          {ALLOWED_MOTION_PRESETS.map((m: MotionPreset) => (
+            <button
+              key={m}
+              type="button"
+              className={`studio-chip ${(shape.motion ?? 'standard') === m ? 'is-selected' : ''}`}
+              aria-pressed={(shape.motion ?? 'standard') === m}
+              onClick={() => onSetShape({ motion: m })}
+            >
+              {m[0]!.toUpperCase() + m.slice(1)}
+            </button>
+          ))}
         </div>
       </section>
     </div>

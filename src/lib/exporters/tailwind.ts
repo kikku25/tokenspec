@@ -1,8 +1,11 @@
 import { COLOR_ROLE_META, type DesignSystemState } from '../../types/tokens';
 import { getFontOption } from '../../data/fonts';
+import { formatColorValue } from '../color';
 import { escapeCssComment, sanitizeCssPrefix, sanitizeSystemName } from '../sanitize';
 import {
+  computeDerivedTokens,
   computeEffectiveBorderWidth,
+  computeMotionTokens,
   computeShadows,
   computeSpacingScale,
   computeTypeRamp,
@@ -17,9 +20,13 @@ export function generateTailwindV4Theme(state: DesignSystemState): string {
   const { exportOptions, palettes, shape, typography } = state;
   const prefix = exportOptions.cssPrefix;
   const comments = exportOptions.includeComments;
+  const colorFmt = exportOptions.colorFormat ?? 'hex';
   const systemName = escapeCssComment(sanitizeSystemName(state.name));
   const spacing = computeSpacingScale(shape.spacingBase);
   const ramp = computeTypeRamp(state);
+  const motion = computeMotionTokens(shape.motion);
+  const lightDerived = computeDerivedTokens(palettes.light, 'light');
+  const darkDerived = computeDerivedTokens(palettes.dark, 'dark');
   const lightShadows = computeShadows(shape.elevation, shape.borderStyle, palettes.light, 'light');
   const darkShadows = computeShadows(shape.elevation, shape.borderStyle, palettes.dark, 'dark');
   const borderWidth = computeEffectiveBorderWidth(state);
@@ -27,10 +34,25 @@ export function generateTailwindV4Theme(state: DesignSystemState): string {
   const bodyFont = getFontOption(typography.bodyFont);
   const monoFont = getFontOption(typography.monoFont);
 
-  // Use distinct unprefixed backing names (--bg, --primary, --elev-sm) so
-  // @theme inline (--color-bg, --shadow-sm) never creates a circular var() reference.
   const colorBacking = (cssName: string) => backingVar(prefix ? `color-${cssName}` : cssName, prefix);
   const shadowBacking = (size: 'sm' | 'md') => backingVar(prefix ? `shadow-${size}` : `elev-${size}`, prefix);
+
+  const emitBlock = (roles: typeof palettes.light, derived: typeof lightDerived, shadows: typeof lightShadows) => {
+    const out: string[] = [];
+    for (const meta of COLOR_ROLE_META) {
+      out.push(`  ${colorBacking(meta.cssName)}: ${formatColorValue(roles[meta.key], colorFmt)};`);
+    }
+    out.push(`  ${colorBacking('primary-hover')}: ${formatColorValue(derived.primaryHover, colorFmt)};`);
+    out.push(`  ${colorBacking('primary-active')}: ${formatColorValue(derived.primaryActive, colorFmt)};`);
+    out.push(`  ${colorBacking('primary-soft')}: ${derived.primarySoft};`);
+    out.push(`  ${colorBacking('accent-soft')}: ${derived.accentSoft};`);
+    out.push(`  ${colorBacking('success-soft')}: ${derived.successSoft};`);
+    out.push(`  ${colorBacking('warning-soft')}: ${derived.warningSoft};`);
+    out.push(`  ${colorBacking('danger-soft')}: ${derived.dangerSoft};`);
+    out.push(`  ${shadowBacking('sm')}: ${shadows.sm};`);
+    out.push(`  ${shadowBacking('md')}: ${shadows.md};`);
+    return out;
+  };
 
   const lines: string[] = [];
   if (comments) {
@@ -43,33 +65,35 @@ export function generateTailwindV4Theme(state: DesignSystemState): string {
   lines.push(':root,');
   lines.push('[data-theme="light"] {');
   lines.push('  color-scheme: light;');
-  for (const meta of COLOR_ROLE_META) {
-    lines.push(`  ${colorBacking(meta.cssName)}: ${palettes.light[meta.key]};`);
-  }
-  lines.push(`  ${shadowBacking('sm')}: ${lightShadows.sm};`);
-  lines.push(`  ${shadowBacking('md')}: ${lightShadows.md};`);
+  lines.push(...emitBlock(palettes.light, lightDerived, lightShadows));
   lines.push(`  ${backingVar('border-width', prefix)}: ${borderWidth}px;`);
   lines.push(`  ${backingVar('weight-heading', prefix)}: ${typography.headingWeight};`);
   lines.push(`  ${backingVar('weight-body', prefix)}: ${typography.bodyWeight};`);
   lines.push(`  ${backingVar('leading-body', prefix)}: ${typography.lineHeight};`);
   lines.push(`  ${backingVar('tracking-heading', prefix)}: ${typography.headingTracking}em;`);
+  lines.push(`  ${backingVar('duration-fast', prefix)}: ${motion.fastMs}ms;`);
+  lines.push(`  ${backingVar('duration-base', prefix)}: ${motion.baseMs}ms;`);
+  lines.push(`  ${backingVar('ease-standard', prefix)}: ${motion.easing};`);
   lines.push('}');
   lines.push('');
   lines.push('.dark,');
   lines.push('[data-theme="dark"] {');
   lines.push('  color-scheme: dark;');
-  for (const meta of COLOR_ROLE_META) {
-    lines.push(`  ${colorBacking(meta.cssName)}: ${palettes.dark[meta.key]};`);
-  }
-  lines.push(`  ${shadowBacking('sm')}: ${darkShadows.sm};`);
-  lines.push(`  ${shadowBacking('md')}: ${darkShadows.md};`);
+  lines.push(...emitBlock(palettes.dark, darkDerived, darkShadows));
   lines.push('}');
   lines.push('');
   lines.push('@theme inline {');
-  if (comments) lines.push('  /* Colors */');
+  if (comments) lines.push('  /* Colors & Derived States */');
   for (const meta of COLOR_ROLE_META) {
     lines.push(`  --color-${meta.cssName}: var(${colorBacking(meta.cssName)});`);
   }
+  lines.push(`  --color-primary-hover: var(${colorBacking('primary-hover')});`);
+  lines.push(`  --color-primary-active: var(${colorBacking('primary-active')});`);
+  lines.push(`  --color-primary-soft: var(${colorBacking('primary-soft')});`);
+  lines.push(`  --color-accent-soft: var(${colorBacking('accent-soft')});`);
+  lines.push(`  --color-success-soft: var(${colorBacking('success-soft')});`);
+  lines.push(`  --color-warning-soft: var(${colorBacking('warning-soft')});`);
+  lines.push(`  --color-danger-soft: var(${colorBacking('danger-soft')});`);
   lines.push('');
   if (comments) lines.push('  /* Typography */');
   lines.push(`  --font-display: ${displayFont.cssStack};`);

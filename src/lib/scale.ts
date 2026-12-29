@@ -5,12 +5,13 @@ import {
   type ColorRoles,
   type DesignSystemState,
   type ElevationMode,
+  type MotionPreset,
   type RadiusConfig,
   type SpacingBase,
   type ThemeMode,
 } from '../types/tokens';
 import { getFontOption } from '../data/fonts';
-import { hexToRgba, softBadgeAlpha } from './color';
+import { deriveActiveHex, deriveHoverHex, hexToRgba, softBadgeAlpha } from './color';
 
 export interface SpacingScale {
   xs: number;
@@ -31,6 +32,48 @@ export interface TypeRampStep {
   tracking: string;
   trackingPx: number;
   fontRole: 'display' | 'body' | 'mono';
+}
+
+export interface DerivedColorTokens {
+  primaryHover: string;
+  primaryActive: string;
+  primarySoft: string;
+  accentSoft: string;
+  successSoft: string;
+  warningSoft: string;
+  dangerSoft: string;
+  focusRing: string;
+}
+
+export interface MotionTokens {
+  fastMs: number;
+  baseMs: number;
+  easing: string;
+}
+
+export const MOTION_MAP: Record<MotionPreset, MotionTokens> = {
+  snappy: { fastMs: 90, baseMs: 140, easing: 'cubic-bezier(0.2, 0, 0, 1)' },
+  standard: { fastMs: 130, baseMs: 200, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' },
+  expressive: { fastMs: 160, baseMs: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+};
+
+export function computeDerivedTokens(roles: ColorRoles, mode: ThemeMode): DerivedColorTokens {
+  const accentAlpha = softBadgeAlpha(mode, true);
+  const semanticAlpha = softBadgeAlpha(mode, false);
+  return {
+    primaryHover: deriveHoverHex(roles.primary, mode),
+    primaryActive: deriveActiveHex(roles.primary, mode),
+    primarySoft: hexToRgba(roles.primary, accentAlpha),
+    accentSoft: hexToRgba(roles.accent, accentAlpha),
+    successSoft: hexToRgba(roles.success, semanticAlpha),
+    warningSoft: hexToRgba(roles.warning, semanticAlpha),
+    dangerSoft: hexToRgba(roles.danger, semanticAlpha),
+    focusRing: roles.primary,
+  };
+}
+
+export function computeMotionTokens(preset: MotionPreset = 'standard'): MotionTokens {
+  return MOTION_MAP[preset] ?? MOTION_MAP.standard;
 }
 
 export function computeLinkedRadii(md: number): Omit<RadiusConfig, 'linked'> {
@@ -115,18 +158,19 @@ export function computeEffectiveBorderWidth(state: DesignSystemState): number {
   return state.shape.borderWidth;
 }
 
-export function buildPreviewCssVars(state: DesignSystemState): CSSProperties {
-  const roles = state.palettes[state.mode];
+export function buildPreviewCssVars(state: DesignSystemState, overrideMode?: ThemeMode): CSSProperties {
+  const mode = overrideMode ?? state.mode;
+  const roles = state.palettes[mode];
+  const derived = computeDerivedTokens(roles, mode);
   const spacing = computeSpacingScale(state.shape.spacingBase);
   const ramp = computeTypeRamp(state);
-  const shadows = computeShadows(state.shape.elevation, state.shape.borderStyle, roles, state.mode);
+  const shadows = computeShadows(state.shape.elevation, state.shape.borderStyle, roles, mode);
+  const motion = computeMotionTokens(state.shape.motion);
   const displayFont = getFontOption(state.typography.displayFont);
   const bodyFont = getFontOption(state.typography.bodyFont);
   const monoFont = getFontOption(state.typography.monoFont);
   const borderWidth = computeEffectiveBorderWidth(state);
   const stepMap = Object.fromEntries(ramp.map((s) => [s.key, s]));
-  const accentAlpha = softBadgeAlpha(state.mode, true);
-  const semanticAlpha = softBadgeAlpha(state.mode, false);
 
   const vars: Record<string, string> = {
     '--tok-font-display': displayFont.cssStack,
@@ -145,6 +189,7 @@ export function buildPreviewCssVars(state: DesignSystemState): CSSProperties {
     '--tok-leading-h3': String(stepMap.h3!.lineHeight),
     '--tok-leading-body': String(state.typography.lineHeight),
     '--tok-tracking-heading': `${state.typography.headingTracking}em`,
+    '--tok-measure': `${state.typography.measureCh ?? 65}ch`,
     '--tok-radius-sm': `${state.shape.radius.sm}px`,
     '--tok-radius-md': `${state.shape.radius.md}px`,
     '--tok-radius-lg': `${state.shape.radius.lg}px`,
@@ -158,12 +203,17 @@ export function buildPreviewCssVars(state: DesignSystemState): CSSProperties {
     '--tok-space-lg': `${spacing.lg}px`,
     '--tok-space-xl': `${spacing.xl}px`,
     '--tok-space-2xl': `${spacing['2xl']}px`,
-    '--tok-primary-soft': hexToRgba(roles.primary, accentAlpha),
-    '--tok-accent-soft': hexToRgba(roles.accent, accentAlpha),
-    '--tok-success-soft': hexToRgba(roles.success, semanticAlpha),
-    '--tok-warning-soft': hexToRgba(roles.warning, semanticAlpha),
-    '--tok-danger-soft': hexToRgba(roles.danger, semanticAlpha),
-    '--tok-focus-ring': roles.primary,
+    '--tok-duration-fast': `${motion.fastMs}ms`,
+    '--tok-duration-base': `${motion.baseMs}ms`,
+    '--tok-ease': motion.easing,
+    '--tok-color-primary-hover': derived.primaryHover,
+    '--tok-color-primary-active': derived.primaryActive,
+    '--tok-primary-soft': derived.primarySoft,
+    '--tok-accent-soft': derived.accentSoft,
+    '--tok-success-soft': derived.successSoft,
+    '--tok-warning-soft': derived.warningSoft,
+    '--tok-danger-soft': derived.dangerSoft,
+    '--tok-focus-ring': derived.focusRing,
   };
 
   for (const meta of COLOR_ROLE_META) {

@@ -4,6 +4,7 @@ export interface DesignPreset {
   id: string;
   name: string;
   tagline: string;
+  author?: string;
   palettes: Record<ThemeMode, ColorRoles>;
 }
 
@@ -313,6 +314,7 @@ export function createDefaultState(): DesignSystemState {
       borderStyle: 'hairline',
       elevation: 'none',
       spacingBase: 4,
+      motion: 'standard',
     },
     typography: {
       displayFont: 'space-grotesk',
@@ -324,6 +326,7 @@ export function createDefaultState(): DesignSystemState {
       bodyWeight: 400,
       lineHeight: 1.55,
       headingTracking: -0.025,
+      measureCh: 65,
     },
     exportOptions: {
       cssPrefix: '',
@@ -331,6 +334,9 @@ export function createDefaultState(): DesignSystemState {
       includeUtilityHelpers: false,
       includeComments: true,
       includeAgentInstructions: true,
+      embedCssTokens: false,
+      tokenTarget: 'css',
+      colorFormat: 'hex',
     },
   };
 }

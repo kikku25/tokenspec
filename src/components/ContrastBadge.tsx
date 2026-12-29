@@ -1,11 +1,12 @@
-import { formatRatio, type ContrastResult } from '../lib/color';
+import { formatApca, formatRatio, type ContrastResult } from '../lib/color';
 
 interface ContrastBadgeProps {
   result: ContrastResult;
   compact?: boolean;
+  showApca?: boolean;
 }
 
-export function ContrastBadge({ result, compact = false }: ContrastBadgeProps) {
+export function ContrastBadge({ result, compact = false, showApca = false }: ContrastBadgeProps) {
   const toneClass =
     result.level === 'AAA'
       ? 'badge-aaa'
@@ -15,12 +16,18 @@ export function ContrastBadge({ result, compact = false }: ContrastBadgeProps) {
           ? 'badge-aa-large'
           : 'badge-fail';
 
+  const apcaStr = formatApca(result.apcaLc);
+
   return (
     <span
       className={`contrast-badge ${toneClass}`}
-      title={`WCAG contrast ratio ${formatRatio(result.ratio)} (${result.level})`}
+      title={`WCAG ${formatRatio(result.ratio)} (${result.level}) · APCA ${apcaStr}`}
     >
-      {compact ? result.level : `${formatRatio(result.ratio)} ${result.level}`}
+      {compact
+        ? result.level
+        : showApca
+          ? `${apcaStr} · ${result.level}`
+          : `${formatRatio(result.ratio)} ${result.level}`}
     </span>
   );
 }

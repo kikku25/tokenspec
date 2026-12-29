@@ -19,6 +19,8 @@ const SCALE_LABELS: Record<TypeScaleRatio, string> = {
   1.2: '1.200 · Minor 3rd',
   1.25: '1.250 · Major 3rd',
   1.333: '1.333 · Perfect 4th',
+  1.414: '1.414 · Augmented 4th',
+  1.5: '1.500 · Perfect 5th',
 };
 
 const DISPLAY_FONTS = FONT_OPTIONS.filter((f) => f.category !== 'mono');
@@ -192,6 +194,24 @@ export function TypographyTab({ state, onSetTypography }: TypographyTabProps) {
             value={typography.headingTracking}
             onChange={(e) =>
               onSetTypography({ headingTracking: Number(e.target.value) }, 'heading-tracking')
+            }
+          />
+        </div>
+
+        <div className="slider-field">
+          <div className="slider-head">
+            <label htmlFor="measure-slider">Prose Measure</label>
+            <span className="slider-value">{typography.measureCh ?? 65}ch</span>
+          </div>
+          <input
+            id="measure-slider"
+            type="range"
+            min={BOUNDS.measureMin}
+            max={BOUNDS.measureMax}
+            step={1}
+            value={typography.measureCh ?? 65}
+            onChange={(e) =>
+              onSetTypography({ measureCh: Number(e.target.value) }, 'measure-ch')
             }
           />
         </div>

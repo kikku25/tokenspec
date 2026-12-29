@@ -1,8 +1,32 @@
 {
   "name": "tokenspec",
   "private": true,
-  "version": "1.0.0",
-  "description": "Live UI Token & DESIGN.md Generator — visual playground for flat palettes, radii, typography, and AI-agent design specs.",
+  "version": "2.0.0",
+  "description": "Live UI Token & DESIGN.md Generator — multi-scene studio for flat palettes, OKLCH scales, WCAG/APCA contrast, drift linting, and AI-agent design specs.",
+  "license": "MIT",
+  "homepage": "https://kikku25.github.io/tokenspec/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kikku25/tokenspec.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kikku25/tokenspec/issues"
+  },
+  "keywords": [
+    "design-tokens",
+    "design-system",
+    "design-md",
+    "ai-coding-agents",
+    "claude-code",
+    "cursor",
+    "tailwind-v4",
+    "shadcn-ui",
+    "oklch",
+    "wcag",
+    "apca",
+    "dtcg",
+    "css-variables"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

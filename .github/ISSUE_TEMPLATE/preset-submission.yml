@@ -1,0 +1,38 @@
+name: Preset Submission
+description: Propose a new flat dual-mode preset palette for the TokenSpec gallery
+labels: ["preset", "good first issue"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Preset Name
+      placeholder: "e.g. Solarized Paper"
+    validations:
+      required: true
+  - type: input
+    id: tagline
+    attributes:
+      label: Short Tagline
+      placeholder: "e.g. Warm ivory paper & muted cyan ink"
+    validations:
+      required: true
+  - type: textarea
+    id: light_json
+    attributes:
+      label: Light Mode Palette (12 roles JSON)
+      placeholder: '{"bg":"#...","surface":"#...","surfaceAlt":"#...","border":"#...","text":"#...","textMuted":"#...","primary":"#...","primaryText":"#...","accent":"#...","danger":"#...","success":"#...","warning":"#..."}'
+    validations:
+      required: true
+  - type: textarea
+    id: dark_json
+    attributes:
+      label: Dark Mode Palette (12 roles JSON)
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verification
+      options:
+        - label: Both Light and Dark modes pass all 11 contrast checks in TokenSpec.
+          required: true

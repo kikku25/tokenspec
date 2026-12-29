@@ -18,7 +18,11 @@ interface ControlPanelProps {
   activeTab: InspectorTabId;
   onTabChange: (tab: InspectorTabId) => void;
   state: DesignSystemState;
+  lockedRoles: Partial<Record<ColorRoleKey, boolean>>;
   onApplyPreset: (presetId: string) => void;
+  onApplyArchetype: (archetypeId: string) => void;
+  onToggleLockRole: (role: ColorRoleKey) => void;
+  onHighlightRole: (role: string | null) => void;
   onSetColor: (role: ColorRoleKey, hex: string, targetMode?: ThemeMode, coalesce?: boolean) => void;
   onFixPair: (fgKey: ColorRoleKey, bgKey: ColorRoleKey, minRatio: number) => void;
   onFixAll: () => void;
@@ -105,7 +109,11 @@ export function ControlPanel(props: ControlPanelProps) {
             mode={state.mode}
             activePresetId={state.activePresetId}
             palettes={state.palettes}
+            lockedRoles={props.lockedRoles}
             onApplyPreset={props.onApplyPreset}
+            onApplyArchetype={props.onApplyArchetype}
+            onToggleLockRole={props.onToggleLockRole}
+            onHighlightRole={props.onHighlightRole}
             onSetColor={props.onSetColor}
             onFixPair={props.onFixPair}
             onFixAll={props.onFixAll}

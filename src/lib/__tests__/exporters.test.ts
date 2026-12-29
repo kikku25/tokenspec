@@ -24,6 +24,7 @@ describe('exporters', () => {
     const state = createDefaultState();
     state.shape.borderStyle = 'hard-offset';
     state.shape.elevation = 'none';
+    state.exportOptions.embedCssTokens = true;
 
     const css = generateCssVariables(state);
     const tw = generateTailwindV4Theme(state);

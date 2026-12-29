@@ -1,26 +1,49 @@
-import { COLOR_ROLE_META, type ColorRoles, type DesignSystemState } from '../../types/tokens';
+import { COLOR_ROLE_META, type ColorRoles, type DesignSystemState, type ThemeMode } from '../../types/tokens';
 import { getFontOption } from '../../data/fonts';
+import { formatColorValue } from '../color';
 import { cssVarName, escapeCssComment, sanitizeSystemName } from '../sanitize';
 import {
+  computeDerivedTokens,
   computeEffectiveBorderWidth,
+  computeMotionTokens,
   computeShadows,
   computeSpacingScale,
   computeTypeRamp,
 } from '../scale';
 
-function emitColorLines(roles: ColorRoles, prefix: string, indent = '  '): string[] {
-  return COLOR_ROLE_META.map(
-    (meta) => `${indent}${cssVarName(`color-${meta.cssName}`, prefix)}: ${roles[meta.key]};`,
+function emitColorLines(
+  roles: ColorRoles,
+  mode: ThemeMode,
+  prefix: string,
+  format: 'hex' | 'oklch',
+  indent = '  ',
+): string[] {
+  const derived = computeDerivedTokens(roles, mode);
+  const base = COLOR_ROLE_META.map(
+    (meta) => `${indent}${cssVarName(`color-${meta.cssName}`, prefix)}: ${formatColorValue(roles[meta.key], format)};`,
   );
+  base.push(
+    `${indent}${cssVarName('color-primary-hover', prefix)}: ${formatColorValue(derived.primaryHover, format)};`,
+    `${indent}${cssVarName('color-primary-active', prefix)}: ${formatColorValue(derived.primaryActive, format)};`,
+    `${indent}${cssVarName('primary-soft', prefix)}: ${derived.primarySoft};`,
+    `${indent}${cssVarName('accent-soft', prefix)}: ${derived.accentSoft};`,
+    `${indent}${cssVarName('success-soft', prefix)}: ${derived.successSoft};`,
+    `${indent}${cssVarName('warning-soft', prefix)}: ${derived.warningSoft};`,
+    `${indent}${cssVarName('danger-soft', prefix)}: ${derived.dangerSoft};`,
+    `${indent}${cssVarName('focus-ring', prefix)}: ${formatColorValue(derived.focusRing, format)};`,
+  );
+  return base;
 }
 
 export function generateCssVariables(state: DesignSystemState): string {
   const { exportOptions, palettes, shape, typography } = state;
   const prefix = exportOptions.cssPrefix;
   const comments = exportOptions.includeComments;
+  const colorFmt = exportOptions.colorFormat ?? 'hex';
   const systemName = escapeCssComment(sanitizeSystemName(state.name));
   const spacing = computeSpacingScale(shape.spacingBase);
   const ramp = computeTypeRamp(state);
+  const motion = computeMotionTokens(shape.motion);
   const lightShadows = computeShadows(shape.elevation, shape.borderStyle, palettes.light, 'light');
   const darkShadows = computeShadows(shape.elevation, shape.borderStyle, palettes.dark, 'dark');
   const hasShadows = shape.elevation !== 'none' || shape.borderStyle === 'hard-offset';
@@ -40,8 +63,8 @@ export function generateCssVariables(state: DesignSystemState): string {
   lines.push(':root,');
   lines.push('[data-theme="light"] {');
   lines.push('  color-scheme: light;');
-  if (comments) lines.push('  /* Colors (Light) */');
-  lines.push(...emitColorLines(palettes.light, prefix));
+  if (comments) lines.push(`  /* Colors (Light · ${colorFmt.toUpperCase()}) */`);
+  lines.push(...emitColorLines(palettes.light, 'light', prefix, colorFmt));
   lines.push('');
   if (comments) lines.push('  /* Typography */');
   lines.push(`  ${cssVarName('font-display', prefix)}: ${displayFont.cssStack};`);
@@ -54,8 +77,9 @@ export function generateCssVariables(state: DesignSystemState): string {
   lines.push(`  ${cssVarName('weight-body', prefix)}: ${typography.bodyWeight};`);
   lines.push(`  ${cssVarName('leading-body', prefix)}: ${typography.lineHeight};`);
   lines.push(`  ${cssVarName('tracking-heading', prefix)}: ${typography.headingTracking}em;`);
+  lines.push(`  ${cssVarName('measure', prefix)}: ${typography.measureCh ?? 65}ch;`);
   lines.push('');
-  if (comments) lines.push('  /* Shape & Elevation */');
+  if (comments) lines.push('  /* Shape, Elevation & Motion */');
   lines.push(`  ${cssVarName('radius-sm', prefix)}: ${shape.radius.sm}px;`);
   lines.push(`  ${cssVarName('radius-md', prefix)}: ${shape.radius.md}px;`);
   lines.push(`  ${cssVarName('radius-lg', prefix)}: ${shape.radius.lg}px;`);
@@ -63,6 +87,9 @@ export function generateCssVariables(state: DesignSystemState): string {
   lines.push(`  ${cssVarName('border-width', prefix)}: ${borderWidth}px;`);
   lines.push(`  ${cssVarName('shadow-sm', prefix)}: ${lightShadows.sm};`);
   lines.push(`  ${cssVarName('shadow-md', prefix)}: ${lightShadows.md};`);
+  lines.push(`  ${cssVarName('duration-fast', prefix)}: ${motion.fastMs}ms;`);
+  lines.push(`  ${cssVarName('duration-base', prefix)}: ${motion.baseMs}ms;`);
+  lines.push(`  ${cssVarName('ease-standard', prefix)}: ${motion.easing};`);
   lines.push('');
   if (comments) lines.push('  /* Spacing */');
   for (const [key, px] of Object.entries(spacing)) {
@@ -75,7 +102,7 @@ export function generateCssVariables(state: DesignSystemState): string {
     lines.push('@media (prefers-color-scheme: dark) {');
     lines.push('  :root:not([data-theme="light"]) {');
     lines.push('    color-scheme: dark;');
-    lines.push(...emitColorLines(palettes.dark, prefix, '    '));
+    lines.push(...emitColorLines(palettes.dark, 'dark', prefix, colorFmt, '    '));
     if (hasShadows) {
       lines.push(`    ${cssVarName('shadow-sm', prefix)}: ${darkShadows.sm};`);
       lines.push(`    ${cssVarName('shadow-md', prefix)}: ${darkShadows.md};`);
@@ -87,7 +114,7 @@ export function generateCssVariables(state: DesignSystemState): string {
 
   lines.push('[data-theme="dark"] {');
   lines.push('  color-scheme: dark;');
-  lines.push(...emitColorLines(palettes.dark, prefix));
+  lines.push(...emitColorLines(palettes.dark, 'dark', prefix, colorFmt));
   if (hasShadows) {
     lines.push(`  ${cssVarName('shadow-sm', prefix)}: ${darkShadows.sm};`);
     lines.push(`  ${cssVarName('shadow-md', prefix)}: ${darkShadows.md};`);
@@ -121,10 +148,17 @@ export function generateCssVariables(state: DesignSystemState): string {
     lines.push(`  border-radius: ${v('radius-md')};`);
     lines.push(`  padding: ${v('space-sm')} ${v('space-md')};`);
     lines.push('  font-weight: 600;');
+    lines.push(`  transition: background-color ${v('duration-fast')} ${v('ease-standard')};`);
+    lines.push('}');
+    lines.push('.ui-button-primary:hover:not(:disabled) {');
+    lines.push(`  background: ${v('color-primary-hover')};`);
+    lines.push('}');
+    lines.push('.ui-button-primary:active:not(:disabled) {');
+    lines.push(`  background: ${v('color-primary-active')};`);
     lines.push('}');
     lines.push('');
     lines.push(':focus-visible {');
-    lines.push(`  outline: 2px solid ${v('color-primary')};`);
+    lines.push(`  outline: 2px solid ${v('focus-ring')};`);
     lines.push('  outline-offset: 2px;');
     lines.push('}');
   }

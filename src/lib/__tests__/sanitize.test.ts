@@ -111,7 +111,7 @@ describe('sanitization & validation', () => {
     expect(clean.shape.spacingBase).toBe(4);
     expect(clean.typography.displayFont).toBe('space-grotesk');
     expect(clean.typography.baseSize).toBe(18);
-    expect(clean.typography.scaleRatio).toBe(1.25);
+    expect(clean.typography.scaleRatio).toBe(1.5);
     expect(clean.typography.headingWeight).toBe(800);
     expect(clean.typography.lineHeight).toBe(1.85);
     expect(clean.typography.headingTracking).toBe(-0.05);

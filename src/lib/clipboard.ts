@@ -39,6 +39,17 @@ export function buildSafeFilename(systemName: string, exactNameOrSuffix: string,
 
 export function downloadTextFile(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+  downloadBlob(filename, blob);
+}
+
+export function downloadBinaryFile(filename: string, bytes: Uint8Array, mimeType: string): void {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const blob = new Blob([copy], { type: mimeType });
+  downloadBlob(filename, blob);
+}
+
+function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

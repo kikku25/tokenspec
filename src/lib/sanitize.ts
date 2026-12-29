@@ -1,8 +1,10 @@
 import {
   ALLOWED_BORDER_STYLES,
+  ALLOWED_COLOR_FORMATS,
   ALLOWED_ELEVATION_MODES,
-  ALLOWED_SCALE_RATIOS,
+  ALLOWED_MOTION_PRESETS,
   ALLOWED_SPACING_BASES,
+  ALLOWED_TOKEN_TARGETS,
   BOUNDS,
   COLOR_ROLE_KEYS,
   type ColorRoles,
@@ -207,6 +209,7 @@ export function sanitizeState(input: unknown): DesignSystemState {
     borderStyle: pickOne(getOwn(shapeObj, 'borderStyle'), ALLOWED_BORDER_STYLES, base.shape.borderStyle),
     elevation: pickOne(getOwn(shapeObj, 'elevation'), ALLOWED_ELEVATION_MODES, base.shape.elevation),
     spacingBase: pickOne(getOwn(shapeObj, 'spacingBase'), ALLOWED_SPACING_BASES, base.shape.spacingBase),
+    motion: pickOne(getOwn(shapeObj, 'motion'), ALLOWED_MOTION_PRESETS, base.shape.motion ?? 'standard'),
   };
 
   const rawTypo = getOwn(input, 'typography');
@@ -220,11 +223,12 @@ export function sanitizeState(input: unknown): DesignSystemState {
     bodyFont: isAllowedFontId(rawBodyFont) ? rawBodyFont : base.typography.bodyFont,
     monoFont: isAllowedFontId(rawMonoFont) ? rawMonoFont : base.typography.monoFont,
     baseSize: Math.round(clampNumber(getOwn(typoObj, 'baseSize'), BOUNDS.baseSizeMin, BOUNDS.baseSizeMax, base.typography.baseSize)),
-    scaleRatio: pickOne(getOwn(typoObj, 'scaleRatio'), ALLOWED_SCALE_RATIOS, base.typography.scaleRatio),
+    scaleRatio: Number(clampNumber(getOwn(typoObj, 'scaleRatio'), BOUNDS.scaleRatioMin, BOUNDS.scaleRatioMax, base.typography.scaleRatio).toFixed(3)),
     headingWeight: Math.round(clampNumber(getOwn(typoObj, 'headingWeight'), BOUNDS.headingWeightMin, BOUNDS.headingWeightMax, base.typography.headingWeight) / 100) * 100,
     bodyWeight: Math.round(clampNumber(getOwn(typoObj, 'bodyWeight'), BOUNDS.bodyWeightMin, BOUNDS.bodyWeightMax, base.typography.bodyWeight) / 100) * 100,
     lineHeight: Number(clampNumber(getOwn(typoObj, 'lineHeight'), BOUNDS.lineHeightMin, BOUNDS.lineHeightMax, base.typography.lineHeight).toFixed(2)),
     headingTracking: Number(clampNumber(getOwn(typoObj, 'headingTracking'), BOUNDS.trackingMin, BOUNDS.trackingMax, base.typography.headingTracking).toFixed(3)),
+    measureCh: Math.round(clampNumber(getOwn(typoObj, 'measureCh'), BOUNDS.measureMin, BOUNDS.measureMax, base.typography.measureCh ?? 65)),
   };
 
   const rawExport = getOwn(input, 'exportOptions');
@@ -234,6 +238,9 @@ export function sanitizeState(input: unknown): DesignSystemState {
   const rawHelpers = getOwn(exportObj, 'includeUtilityHelpers');
   const rawComments = getOwn(exportObj, 'includeComments');
   const rawAgent = getOwn(exportObj, 'includeAgentInstructions');
+  const rawEmbed = getOwn(exportObj, 'embedCssTokens');
+  const rawTarget = getOwn(exportObj, 'tokenTarget');
+  const rawColorFormat = getOwn(exportObj, 'colorFormat');
 
   const exportOptions = {
     cssPrefix: typeof rawPrefix === 'string' ? sanitizeCssPrefix(rawPrefix) : base.exportOptions.cssPrefix,
@@ -241,6 +248,9 @@ export function sanitizeState(input: unknown): DesignSystemState {
     includeUtilityHelpers: typeof rawHelpers === 'boolean' ? rawHelpers : base.exportOptions.includeUtilityHelpers,
     includeComments: typeof rawComments === 'boolean' ? rawComments : base.exportOptions.includeComments,
     includeAgentInstructions: typeof rawAgent === 'boolean' ? rawAgent : base.exportOptions.includeAgentInstructions,
+    embedCssTokens: typeof rawEmbed === 'boolean' ? rawEmbed : base.exportOptions.embedCssTokens,
+    tokenTarget: pickOne(rawTarget, ALLOWED_TOKEN_TARGETS, base.exportOptions.tokenTarget),
+    colorFormat: pickOne(rawColorFormat, ALLOWED_COLOR_FORMATS, base.exportOptions.colorFormat),
   };
 
   return {

@@ -7,6 +7,11 @@ import {
   RotateCcw,
   Share2,
   Code2,
+  Upload,
+  ShieldAlert,
+  FolderOpen,
+  Search,
+  HelpCircle,
 } from 'lucide-react';
 import type { ThemeMode } from '../types/tokens';
 
@@ -24,6 +29,11 @@ interface TopBarProps {
   onReset: () => void;
   onShare: () => void;
   onToggleExport: () => void;
+  onOpenImport: () => void;
+  onOpenLint: () => void;
+  onOpenLibrary: () => void;
+  onOpenCommands: () => void;
+  onOpenShortcuts: () => void;
 }
 
 export function TopBar({
@@ -40,6 +50,11 @@ export function TopBar({
   onReset,
   onShare,
   onToggleExport,
+  onOpenImport,
+  onOpenLint,
+  onOpenLibrary,
+  onOpenCommands,
+  onOpenShortcuts,
 }: TopBarProps) {
   return (
     <header className="studio-topbar">
@@ -52,9 +67,7 @@ export function TopBar({
         </div>
         <span className="brand-wordmark">TokenSpec</span>
         <span className="topbar-divider" aria-hidden="true" />
-        <label htmlFor="system-name-input" className="sr-only">
-          Design system name
-        </label>
+        <label htmlFor="system-name-input" className="sr-only">Design system name</label>
         <input
           id="system-name-input"
           className="system-name-input"
@@ -64,6 +77,17 @@ export function TopBar({
           placeholder="Untitled System"
           onChange={(e) => onNameChange(e.target.value)}
         />
+        <button
+          type="button"
+          className="cmd-trigger"
+          onClick={onOpenCommands}
+          aria-label="Open command palette"
+          title="Open command palette (Ctrl+K)"
+        >
+          <Search size={13} aria-hidden="true" />
+          <span className="hide-mobile">Search…</span>
+          <kbd className="hide-mobile">⌘K</kbd>
+        </button>
       </div>
 
       <div className="topbar-actions">
@@ -91,43 +115,36 @@ export function TopBar({
         </div>
 
         <div className="icon-btn-group">
-          <button
-            type="button"
-            className="studio-icon-btn"
-            onClick={onUndo}
-            disabled={!canUndo}
-            title="Undo (Ctrl+Z)"
-            aria-label="Undo"
-          >
+          <button type="button" className="studio-icon-btn" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
             <Undo2 size={15} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="studio-icon-btn"
-            onClick={onRedo}
-            disabled={!canRedo}
-            title="Redo (Ctrl+Shift+Z)"
-            aria-label="Redo"
-          >
+          <button type="button" className="studio-icon-btn" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
             <Redo2 size={15} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className="studio-icon-btn"
-            onClick={onReset}
-            title="Reset to default preset"
-            aria-label="Reset design system"
-          >
+          <button type="button" className="studio-icon-btn" onClick={onReset} title="Reset to default preset" aria-label="Reset design system">
             <RotateCcw size={15} aria-hidden="true" />
           </button>
         </div>
 
-        <button
-          type="button"
-          className="studio-btn studio-btn-secondary hide-xs"
-          onClick={onShare}
-          title="Copy shareable URL"
-        >
+        <button type="button" className="studio-btn studio-btn-secondary hide-tablet" onClick={onOpenImport} title="Import CSS, Tailwind, DTCG, DESIGN.md, or Image">
+          <Upload size={14} aria-hidden="true" />
+          <span>Import</span>
+        </button>
+
+        <button type="button" className="studio-btn studio-btn-secondary hide-tablet" onClick={onOpenLint} title="Check pasted code for token drift">
+          <ShieldAlert size={14} aria-hidden="true" />
+          <span>Lint</span>
+        </button>
+
+        <button type="button" className="studio-icon-btn hide-xs" onClick={onOpenLibrary} title="Saved systems library" aria-label="Open saved systems library">
+          <FolderOpen size={15} aria-hidden="true" />
+        </button>
+
+        <button type="button" className="studio-icon-btn hide-xs" onClick={onOpenShortcuts} title="Keyboard shortcuts (Shift+?)" aria-label="Keyboard shortcuts">
+          <HelpCircle size={15} aria-hidden="true" />
+        </button>
+
+        <button type="button" className="studio-btn studio-btn-secondary hide-xs" onClick={onShare} title="Copy shareable URL">
           <Share2 size={14} aria-hidden="true" />
           <span>Share</span>
         </button>

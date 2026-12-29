@@ -2,7 +2,9 @@ import type { DesignSystemState, ExportFormatId } from '../../types/tokens';
 import { generateCssVariables } from './css';
 import { generateDesignMd } from './designMd';
 import { generateTailwindV4Theme } from './tailwind';
+import { generateShadcnTheme } from './shadcn';
 import { generateDtcgJson } from './dtcg';
+import { generateAgentSnippet } from './agents';
 
 export interface ExportFormatSpec {
   id: ExportFormatId;
@@ -47,6 +49,16 @@ export const EXPORT_FORMATS: readonly ExportFormatSpec[] = [
     generate: generateTailwindV4Theme,
   },
   {
+    id: 'shadcn',
+    label: 'shadcn/ui',
+    shortLabel: 'shadcn',
+    filename: 'globals.css',
+    exactFilename: true,
+    mimeType: 'text/css',
+    language: 'css',
+    generate: generateShadcnTheme,
+  },
+  {
     id: 'dtcg',
     label: 'DTCG JSON',
     shortLabel: 'JSON',
@@ -55,6 +67,16 @@ export const EXPORT_FORMATS: readonly ExportFormatSpec[] = [
     mimeType: 'application/json',
     language: 'json',
     generate: generateDtcgJson,
+  },
+  {
+    id: 'agents',
+    label: 'AI Agent Pack',
+    shortLabel: 'Agents',
+    filename: 'AGENTS.md',
+    exactFilename: true,
+    mimeType: 'text/markdown',
+    language: 'markdown',
+    generate: (state) => generateAgentSnippet(state, 'agents-md'),
   },
 ] as const;
 

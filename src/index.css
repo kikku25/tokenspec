@@ -1,6 +1,4 @@
-/* ==========================================================================
-   TokenSpec Studio Chrome (isolated from live preview --tok-* variables)
-   ========================================================================== */
+/* Studio chrome (isolated from live preview --tok-* variables) */
 
 :root,
 :root[data-studio-theme='light'] {
@@ -122,9 +120,7 @@ button:disabled {
   border: 0;
 }
 
-/* ==========================================================================
-   App Shell
-   ========================================================================== */
+/* App shell */
 
 .studio-app {
   display: flex;
@@ -302,9 +298,7 @@ button:disabled {
   opacity: 0.9;
 }
 
-/* ==========================================================================
-   3-Pane Workspace Layout
-   ========================================================================== */
+/* 3-pane workspace layout */
 
 .studio-workspace {
   display: grid;
@@ -321,9 +315,7 @@ button:disabled {
   grid-template-columns: 312px minmax(0, 1fr);
 }
 
-/* ==========================================================================
-   Left Control Inspector
-   ========================================================================== */
+/* Left control inspector */
 
 .studio-inspector {
   display: flex;
@@ -879,9 +871,7 @@ input[type='range']:disabled {
   color: var(--studio-text-muted);
 }
 
-/* ==========================================================================
-   Center Live Preview Stage
-   ========================================================================== */
+/* Center live preview stage */
 
 .studio-stage {
   display: flex;
@@ -995,9 +985,7 @@ input[type='range']:disabled {
   overflow: hidden;
 }
 
-/* ==========================================================================
-   Scoped Live Sample Cards (.preview-scope uses ONLY --tok-* variables)
-   ========================================================================== */
+/* Scoped live preview (.preview-scope uses only --tok-* variables) */
 
 .preview-scope {
   background: var(--tok-color-bg);
@@ -1557,6 +1545,10 @@ input[type='range']:disabled {
   font-family: var(--tok-font-body);
 }
 
+.sc-ramp-mono {
+  font-family: var(--tok-font-mono);
+}
+
 .sc-specimen-subgrid {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -1652,9 +1644,7 @@ input[type='range']:disabled {
   color: var(--tok-color-text-muted);
 }
 
-/* ==========================================================================
-   Right Export Panel
-   ========================================================================== */
+/* Right export panel */
 
 .studio-export {
   display: flex;
@@ -1869,9 +1859,7 @@ input[type='range']:disabled {
   height: 34px;
 }
 
-/* ==========================================================================
-   Toast Notification
-   ========================================================================== */
+/* Toast notification */
 
 .studio-toast {
   position: fixed;
@@ -1908,9 +1896,7 @@ input[type='range']:disabled {
   color: var(--studio-text-muted);
 }
 
-/* ==========================================================================
-   Responsive Breakpoints
-   ========================================================================== */
+/* Responsive breakpoints */
 
 .mobile-bottom-nav {
   display: none;
@@ -2064,9 +2050,7 @@ input[type='range']:disabled {
   }
 }
 
-/* ==========================================================================
-   TokenSpec v2 — Multi-Scene Studio, Modals, Resizers, OKLCH Scales, Linter
-   ========================================================================== */
+/* Multi-scene studio, modals, resizers, scales, and linter */
 
 .cmd-trigger {
   display: inline-flex;
@@ -2466,7 +2450,7 @@ input[type='range']:disabled {
 .scale-stop-meta { font-size: 9.5px; opacity: 0.85; }
 
 /* Export Panel v2 */
-.export-tabs-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.export-tabs-6 { display: flex; overflow-x: auto; gap: 2px; }
 .export-tabs-6 .export-tab { font-size: 10.5px; padding: 0 2px; }
 .export-mini-select {
   height: 26px;
@@ -2595,6 +2579,8 @@ input[type='range']:disabled {
   font-size: 10.5px;
 }
 .extracted-swatch.is-primary { border-color: var(--studio-accent); box-shadow: inset 0 0 0 1px var(--studio-accent); }
+.extracted-swatch.is-accent { border-color: #2f5d62; box-shadow: inset 0 0 0 1px #2f5d62; }
+.extracted-swatch.is-primary.is-accent { border-color: var(--studio-accent); box-shadow: inset 0 0 0 1px var(--studio-accent), 0 0 0 1px #2f5d62; }
 .extracted-chip { width: 100%; height: 26px; border-radius: 4px; border: 1px solid rgba(128,128,128,0.25); }
 .extracted-swatch em { font-style: normal; font-size: 9.5px; font-weight: 700; }
 
@@ -2657,9 +2643,7 @@ input[type='range']:disabled {
   .stage-tools-right { width: 100%; justify-content: space-between; margin-left: 0; }
 }
 
-/* ==========================================================================
-   v2 Audit & QA Polish
-   ========================================================================== */
+/* Layout and responsive overrides */
 
 .studio-toast { z-index: 100; }
 

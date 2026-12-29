@@ -14,7 +14,7 @@ interface LibraryModalProps {
   onSaveCurrent: () => void;
   onLoadEntry: (entry: SavedSystemEntry) => void;
   onDeleteEntry: (id: string) => void;
-  onImportStates: (states: DesignSystemState[]) => void;
+  onImportStates: (states: DesignSystemState[]) => boolean;
   onNotify: (text: string, tone?: 'neutral' | 'success' | 'warning') => void;
 }
 
@@ -56,8 +56,9 @@ export function LibraryModal({
         return;
       }
       setError(null);
-      onImportStates(res.states);
-      onNotify(`Imported ${res.states.length} system(s) into library`, 'success');
+      if (onImportStates(res.states)) {
+        onNotify(`Imported ${res.states.length} system(s) into library`, 'success');
+      }
     } catch {
       setError('Unable to read pack file.');
     }

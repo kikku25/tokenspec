@@ -18,8 +18,10 @@ export function useModalFocus(
 
     const timer = autoFocusFirst
       ? window.setTimeout(() => {
-          const first = container?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-          first?.focus();
+          const focusables = container
+            ? Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => el.offsetParent !== null)
+            : [];
+          focusables[0]?.focus();
         }, 0)
       : null;
 

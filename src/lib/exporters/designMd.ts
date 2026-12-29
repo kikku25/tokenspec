@@ -15,6 +15,8 @@ import {
   computeTypeRamp,
 } from '../scale';
 import { generateCssVariables } from './css';
+import { generateTailwindV4Theme } from './tailwind';
+import { generateShadcnTheme } from './shadcn';
 
 function describeRadiusPersonality(md: number): string {
   if (md === 0) return 'Sharp architectural corners (0px across containers and controls).';
@@ -31,9 +33,9 @@ function describeElevation(state: DesignSystemState, borderWidth: number): strin
   }
   if (state.shape.elevation === 'none') {
     if (borderWidth === 0) {
-      return 'Strictly flat and borderless — communicate hierarchy using surface stepping (`bg` -> `surface` -> `surface-alt`), never shadows.';
+      return 'Flat and borderless. Use surface stepping (`bg` -> `surface` -> `surface-alt`) instead of shadows.';
     }
-    return `Strictly flat — communicate elevation with ${borderWidth}px hairline borders and surface stepping (\`bg\` -> \`surface\` -> \`surface-alt\`), never blurred drop shadows.`;
+    return `Flat. Use ${borderWidth}px hairline borders and surface stepping (\`bg\` -> \`surface\` -> \`surface-alt\`) instead of blurred drop shadows.`;
   }
   return 'Subtle, low-opacity ambient elevation paired with restrained borders.';
 }
@@ -55,9 +57,6 @@ const SHADCN_TOKEN_MAP: Record<string, string> = {
   'radius-md': '--radius-md',
   'radius-lg': '--radius-lg',
   'focus-ring': '--ring',
-  'color-primary-hover': '--primary',
-  'color-primary-active': '--primary',
-  'danger-soft': '--destructive',
 };
 
 export function generateDesignMd(state: DesignSystemState): string {
@@ -68,7 +67,10 @@ export function generateDesignMd(state: DesignSystemState): string {
   const target = state.exportOptions.tokenTarget ?? 'css';
   const varName = (name: string) => {
     if (target === 'shadcn' && SHADCN_TOKEN_MAP[name]) return SHADCN_TOKEN_MAP[name]!;
-    if (target === 'tailwind' && name === 'focus-ring') return '--color-primary';
+    if (target === 'tailwind') {
+      if (name === 'focus-ring') return '--color-primary';
+      if (name === 'danger-soft') return '--color-danger-soft';
+    }
     return cssVarName(name, target === 'css' ? prefix : '');
   };
   const v = (name: string) => `var(${varName(name)})`;
@@ -140,7 +142,7 @@ export function generateDesignMd(state: DesignSystemState): string {
   lines.push(`# ${headingName} — Design System Spec`);
   lines.push('');
   lines.push(
-    `Canonical design tokens, WCAG/APCA contrast gates, state recipes, and AI-agent rules targeting **${target === 'shadcn' ? 'shadcn/ui (OKLCH)' : target === 'tailwind' ? 'Tailwind CSS v4' : 'CSS Custom Properties'}**.`,
+    `Design tokens, WCAG/APCA contrast checks, state recipes, and agent rules targeting **${target === 'shadcn' ? 'shadcn/ui (OKLCH)' : target === 'tailwind' ? 'Tailwind CSS v4' : 'CSS Custom Properties'}**.`,
   );
   lines.push(
     `Default appearance is **${state.mode} mode**, with parity across light (\`:root\`) and dark (\`${target === 'css' ? '[data-theme="dark"]' : '.dark'}\`).`,
@@ -207,9 +209,9 @@ export function generateDesignMd(state: DesignSystemState): string {
   lines.push('');
   lines.push('| Component | Default | Hover | Active | Focus-Visible | Disabled / Error |');
   lines.push('| :--- | :--- | :--- | :--- | :--- | :--- |');
-  lines.push(`| Primary Button | bg \`${v('color-primary')}\`, fg \`${v('color-primary-text')}\` | bg \`${v('color-primary-hover')}\` | bg \`${v('color-primary-active')}\`, scale 0.99 | outline 2px \`${v('focus-ring')}\` +2px | opacity 0.45, cursor not-allowed |`);
+  lines.push(`| Primary Button | bg \`${v('color-primary')}\`, fg \`${v('color-primary-text')}\` | ${target === 'shadcn' ? 'hover opacity 0.92' : `bg \`${v('color-primary-hover')}\``} | ${target === 'shadcn' ? 'active scale 0.99' : `bg \`${v('color-primary-active')}\`, scale 0.99`} | outline 2px \`${v('focus-ring')}\` +2px | opacity 0.45, cursor not-allowed |`);
   lines.push(`| Secondary Button | bg \`${v('color-surface-alt')}\`, border \`${v('color-border')}\` | bg \`${v('color-bg')}\` | border \`${v('color-text-muted')}\` | outline 2px \`${v('focus-ring')}\` +2px | opacity 0.45 |`);
-  lines.push(`| Input / Select | bg \`${v('color-surface-alt')}\`, ${borderWidth}px \`${v('color-border')}\` | border \`${v('color-text-muted')}\` | border \`${v('color-primary')}\` | outline 2px \`${v('focus-ring')}\` +1px | error: border \`${v('color-danger')}\`, tint \`${v('danger-soft')}\` |`);
+  lines.push(`| Input / Select | bg \`${v('color-surface-alt')}\`, ${borderWidth}px \`${v('color-border')}\` | border \`${v('color-text-muted')}\` | border \`${v('color-primary')}\` | outline 2px \`${v('focus-ring')}\` +1px | error: border \`${v('color-danger')}\`${target === 'shadcn' ? ' (subtle destructive ring)' : `, tint \`${v('danger-soft')}\``} |`);
   lines.push(`| Card / Panel | bg \`${v('color-surface')}\`, r=\`${state.shape.radius.lg}px\`, p=\`${spacing.lg}px\` | interactive cards: border \`${v('color-primary')}\` | — | outline 2px \`${v('focus-ring')}\` | loading: skeleton \`${v('color-surface-alt')}\` |`);
   lines.push(`| Status Pill | r=\`${state.shape.radius.full === 0 ? state.shape.radius.sm : state.shape.radius.full}px\`, soft tint bg + semantic fg | — | — | — | pair every status with text/icon (never color alone) |`);
   lines.push('');
@@ -230,24 +232,30 @@ export function generateDesignMd(state: DesignSystemState): string {
   lines.push('- [ ] Numeric columns, prices, and KPIs use `tabular-nums`.');
 
   if (state.exportOptions.embedCssTokens) {
+    const embeddedCss =
+      target === 'shadcn'
+        ? generateShadcnTheme(state)
+        : target === 'tailwind'
+          ? generateTailwindV4Theme(state)
+          : generateCssVariables(state);
     lines.push('');
-    lines.push('## Embedded CSS Tokens');
+    lines.push('## Embedded Stylesheet');
     lines.push('');
     lines.push('```css');
-    lines.push(generateCssVariables(state).trimEnd());
+    lines.push(embeddedCss.trimEnd());
     lines.push('```');
   } else {
     lines.push('');
-    lines.push('> **Token File:** Keep CSS variables in `tokens.css` (or `globals.css`) and keep this `DESIGN.md` lean to save AI agent context budget. Enable *"Embed CSS"* in TokenSpec if you prefer a single self-contained file.');
+    lines.push('> **Token File:** Keep CSS variables in `tokens.css`, `theme.css` (Tailwind v4), or `globals.css` (shadcn/ui) so this `DESIGN.md` stays short. Enable *"Embed CSS"* in TokenSpec if you want a single self-contained file.');
   }
 
   if (state.exportOptions.includeAgentInstructions) {
     lines.push('');
-    lines.push('## How to Reference in AI Agents');
+    lines.push('## How to Reference in Coding Agents');
     lines.push('');
     lines.push('Add one line to `AGENTS.md`, `CLAUDE.md`, or `.cursor/rules/design.mdc`:');
     lines.push('');
-    lines.push('> *"Before creating or modifying UI code, read `DESIGN.md` and use exclusively the documented tokens, state recipes, and contrast guardrails."*');
+    lines.push('> *"Before creating or modifying UI code, read `DESIGN.md` and use only the documented tokens, state recipes, and contrast checks."*');
   }
 
   return `${lines.join('\n')}\n`;

@@ -22,14 +22,11 @@ function crc32(bytes: Uint8Array): number {
 
 function normalizeZipPath(raw: string): string {
   const withoutDrive = raw.replace(/\0/g, '').replace(/^[a-zA-Z]:/, '').replace(/\\/g, '/');
-  const segments = withoutDrive.split('/').filter((s) => s.length > 0 && s !== '.' && s !== '..');
+  const segments = withoutDrive.split('/').filter((s) => s.length > 0 && !/^\.+$/.test(s));
   return segments.join('/') || 'file.txt';
 }
 
-/**
- * Minimal uncompressed (STORE, method 0) ZIP archive builder.
- * Zero runtime dependencies, works identically in all modern browsers and Node.
- */
+/** Minimal uncompressed (STORE, method 0) ZIP builder. */
 export function buildZipArchive(entries: readonly ZipEntry[]): Uint8Array {
   if (entries.length > 0xffff) {
     throw new RangeError('ZIP archive exceeds maximum entry count.');
@@ -41,9 +38,11 @@ export function buildZipArchive(entries: readonly ZipEntry[]): Uint8Array {
   let offset = 0;
 
   for (const entry of entries) {
-    let safeName = normalizeZipPath(entry.name);
-    if (seenNames.has(safeName)) {
-      safeName = `dup-${seenNames.size}-${safeName}`;
+    const baseName = normalizeZipPath(entry.name);
+    let safeName = baseName;
+    let suffix = 1;
+    while (seenNames.has(safeName)) {
+      safeName = `dup-${suffix++}-${baseName}`;
     }
     seenNames.add(safeName);
     const nameBytes = encoder.encode(safeName);
@@ -52,7 +51,7 @@ export function buildZipArchive(entries: readonly ZipEntry[]): Uint8Array {
     }
     const dataBytes = encoder.encode(entry.content);
     const crc = crc32(dataBytes);
-    if (offset > 0xffffffff) {
+    if (offset + 30 + nameBytes.length + dataBytes.length > 0xffffffff) {
       throw new RangeError('ZIP archive exceeds 4 GB STORE limit.');
     }
 

@@ -56,7 +56,7 @@ export function StatesScene({ mode = 'light' }: { mode?: string }) {
           <div className="sc-field">
             <label htmlFor={`st-err-${mode}`} className="sc-label">Error</label>
             <input id={`st-err-${mode}`} className="sc-input is-sim-error" readOnly value="#zzzzzz" />
-            <span className="sc-small states-error-text">Invalid hex format — expected #rrggbb.</span>
+            <span className="sc-small states-error-text">Invalid hex format (expected #rrggbb).</span>
           </div>
           <div className="sc-field">
             <label htmlFor={`st-dis-${mode}`} className="sc-label">Disabled</label>

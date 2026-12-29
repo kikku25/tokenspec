@@ -157,9 +157,7 @@ export function hslToHex({ h, s, l }: Hsl): string {
   });
 }
 
-/* ==========================================================================
-   Perceptual OKLab / OKLCH (Björn Ottosson) — pure TypeScript, zero deps
-   ========================================================================== */
+/* OKLab / OKLCH (Björn Ottosson) */
 
 function linearizeChannel(channel: number): number {
   const s = channel / 255;
@@ -301,9 +299,7 @@ export function generateOklchScale(seedHex: string, curve: ChromaCurve = 'flat')
   return out;
 }
 
-/* ==========================================================================
-   WCAG 2.x Luminance + APCA (0.0.98G-4g approximation)
-   ========================================================================== */
+/* WCAG 2.x luminance + APCA 0.0.98G-4g approximation */
 
 export function getRelativeLuminance(hex: string): number {
   const { r, g, b } = hexToRgb(hex);
@@ -635,6 +631,9 @@ export function generatePaletteFromSeed(
           target[key] = base[mode][key];
         }
       }
+      if (!locks.primary) {
+        target.primary = autoFixContrast(target.primary, target.surface, 3.0);
+      }
       if (!locks.primaryText && getContrastRatio(target.primaryText, target.primary) < 4.5) {
         target.primaryText = autoFixContrast(pickReadableTextOn(target.primary), target.primary, 4.5);
       }
@@ -644,6 +643,12 @@ export function generatePaletteFromSeed(
       if (!locks.textMuted) {
         target.textMuted = autoFixAgainstMany(target.textMuted, [target.bg, target.surface], 4.5);
       }
+      const accentAlpha = softBadgeAlpha(mode, true);
+      const semanticAlpha = softBadgeAlpha(mode, false);
+      if (!locks.accent) target.accent = autoFixAgainstSoftBg(target.accent, target.surface, accentAlpha, 4.5);
+      if (!locks.success) target.success = autoFixAgainstSoftBg(target.success, target.surface, semanticAlpha, 4.5);
+      if (!locks.warning) target.warning = autoFixAgainstSoftBg(target.warning, target.surface, semanticAlpha, 4.5);
+      if (!locks.danger) target.danger = autoFixAgainstSoftBg(target.danger, target.surface, semanticAlpha, 4.5);
     }
   }
 

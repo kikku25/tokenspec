@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useModalFocus } from '../../hooks/useModalFocus';
 import {
   LayoutDashboard,
   Layers,
@@ -56,6 +57,20 @@ export function DashboardScene({ state }: DashboardSceneProps) {
   const [sortAsc, setSortAsc] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | 'Verified' | 'Review' | 'Draft'>('all');
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  useModalFocus(modalOpen, modalRef);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [modalOpen]);
 
   const audit = auditPalette(state.palettes[state.mode], state.mode);
   const passing = audit.filter((c) => c.result.ratio >= c.minRatio).length;
@@ -97,6 +112,7 @@ export function DashboardScene({ state }: DashboardSceneProps) {
             type="button"
             className="dash-nav-btn"
             onClick={() => setSidebarOpen((o) => !o)}
+            aria-expanded={sidebarOpen}
             aria-label={sidebarOpen ? 'Collapse sample sidebar' : 'Expand sample sidebar'}
           >
             {sidebarOpen ? <PanelLeftClose size={15} aria-hidden="true" /> : <PanelLeftOpen size={15} aria-hidden="true" />}
@@ -179,7 +195,7 @@ export function DashboardScene({ state }: DashboardSceneProps) {
                     <th>Token</th>
                     <th>Group</th>
                     <th>Owner</th>
-                    <th>
+                    <th aria-sort={sortAsc ? 'ascending' : 'descending'}>
                       <button type="button" className="dash-sort-btn" onClick={() => setSortAsc((s) => !s)}>
                         <span>Coverage</span>
                         <ArrowUpDown size={12} aria-hidden="true" />
@@ -222,7 +238,7 @@ export function DashboardScene({ state }: DashboardSceneProps) {
           aria-labelledby={`dash-modal-title-${state.mode}`}
           onClick={() => setModalOpen(false)}
         >
-          <div className="dash-modal sc-card" data-tok-role="surface" onClick={(e) => e.stopPropagation()}>
+          <div ref={modalRef} className="dash-modal sc-card" data-tok-role="surface" onClick={(e) => e.stopPropagation()}>
             <div className="sc-card-top">
               <h3 id={`dash-modal-title-${state.mode}`} className="sc-h3">Publish Token Release?</h3>
               <button
@@ -235,7 +251,7 @@ export function DashboardScene({ state }: DashboardSceneProps) {
               </button>
             </div>
             <p className="sc-small sc-muted">
-              Confirming writes updated CSS variables and <code className="sc-code">DESIGN.md</code> guardrails for downstream AI coding agents.
+              Confirming writes updated CSS variables and <code className="sc-code">DESIGN.md</code> rules for coding agents.
             </p>
             {passing < audit.length && (
               <div className="sc-alert sc-alert-warning" role="note">

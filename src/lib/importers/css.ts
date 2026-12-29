@@ -36,7 +36,7 @@ const ROLE_ALIASES: Readonly<Record<string, ColorRoleKey>> = {
   warning: 'warning',
 };
 
-/** Linear O(n) CSS comment stripper — immune to unclosed `/*` backtracking. */
+/** Strips CSS comments in a single pass (handles unclosed `/*`). */
 function stripCssCommentsLinear(input: string): string {
   let out = '';
   let i = 0;
@@ -52,6 +52,46 @@ function stripCssCommentsLinear(input: string): string {
     i = end + 2;
   }
   return out;
+}
+
+interface CssBlock {
+  selector: string;
+  body: string;
+  inDarkMedia: boolean;
+}
+
+/** Extracts leaf declaration blocks while tracking enclosing @media dark blocks. */
+function extractCssBlocks(input: string): CssBlock[] {
+  const blocks: CssBlock[] = [];
+  const stack: Array<{ prelude: string; inDarkMedia: boolean; bodyStart: number; hasChild: boolean }> = [];
+  let preludeStart = 0;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '{') {
+      const prelude = input.slice(preludeStart, i).trim();
+      const parentDark = stack.length > 0 ? stack[stack.length - 1]!.inDarkMedia : false;
+      const isDarkMedia =
+        parentDark ||
+        (prelude.toLowerCase().startsWith('@media') && /prefers-color-scheme\s*:\s*dark/i.test(prelude));
+      if (stack.length > 0) stack[stack.length - 1]!.hasChild = true;
+      stack.push({ prelude, inDarkMedia: isDarkMedia, bodyStart: i + 1, hasChild: false });
+      preludeStart = i + 1;
+    } else if (ch === '}') {
+      const frame = stack.pop();
+      if (frame && !frame.hasChild) {
+        blocks.push({
+          selector: frame.prelude,
+          body: input.slice(frame.bodyStart, i),
+          inDarkMedia: frame.inDarkMedia,
+        });
+      }
+      preludeStart = i + 1;
+    } else if (ch === ';' && stack.length === 0) {
+      preludeStart = i + 1;
+    }
+  }
+  return blocks;
 }
 
 function parseColorLiteral(raw: string): string | null {
@@ -102,6 +142,13 @@ function stripPrefixAndColor(name: string): { role: ColorRoleKey | null; prefix:
   return { role: null, prefix: null };
 }
 
+function isDarkSelector(selector: string, inDarkMedia: boolean): boolean {
+  if (inDarkMedia) return true;
+  if (/data-theme\s*=\s*["']?dark["']?/.test(selector)) return true;
+  if (/:not\(\s*\[data-theme\s*=\s*["']?light["']?\]\s*\)/.test(selector)) return true;
+  return /(?:^|[\s,:(.])(?::root|html|body|[a-z0-9_-]+|:is\([^)]*|:where\([^)]*)?\.dark(?=$|[\s,:{)])/.test(selector);
+}
+
 export function importFromCss(cssText: string, baseState: DesignSystemState): ImportResult {
   const warnings: string[] = [];
   const matched = new Set<string>();
@@ -111,26 +158,19 @@ export function importFromCss(cssText: string, baseState: DesignSystemState): Im
   let mdRadius = baseState.shape.radius.md;
   let smRadius = baseState.shape.radius.sm;
   let lgRadius = baseState.shape.radius.lg;
+  let fullRadius = baseState.shape.radius.full;
   let borderWidth = baseState.shape.borderWidth;
 
   const stripped = stripCssCommentsLinear(cssText);
-  const blockRe = /([^{}]+)\{([^{}]+)\}/g;
-  let match: RegExpExecArray | null;
+  const blocks = extractCssBlocks(stripped);
 
-  while ((match = blockRe.exec(stripped)) !== null) {
-    const selector = match[1]!.trim().toLowerCase();
-    const body = match[2]!;
-    const isMediaDark = selector.includes(':not([data-theme="light"])') || selector.includes(":not([data-theme='light'])");
-    const isDark =
-      isMediaDark ||
-      selector.includes('data-theme="dark"') ||
-      selector.includes("data-theme='dark'") ||
-      /(^|[\s,:(.])dark($|[\s,:{)])/.test(selector) && /(^|[\s,])(?:html|body|:is\([^)]*)?\.dark($|[\s,:{)])/.test(selector);
+  for (const { selector: rawSelector, body, inDarkMedia } of blocks) {
+    const selector = rawSelector.toLowerCase();
+    const isDark = isDarkSelector(selector, inDarkMedia);
     const isLight =
-      !isMediaDark &&
+      !isDark &&
       (selector.includes(':root') ||
-        selector.includes('data-theme="light"') ||
-        selector.includes("data-theme='light'") ||
+        /data-theme\s*=\s*["']?light["']?/.test(selector) ||
         selector.includes('@theme'));
 
     if (!isDark && !isLight) continue;
@@ -157,6 +197,7 @@ export function importFromCss(cssText: string, baseState: DesignSystemState): Im
           if (name.endsWith('radius-sm')) { smRadius = px; matched.add('radius.sm'); }
           else if (name.endsWith('radius-md') || name === '--radius') { mdRadius = px; matched.add('radius.md'); }
           else if (name.endsWith('radius-lg')) { lgRadius = px; matched.add('radius.lg'); }
+          else if (name.endsWith('radius-full')) { fullRadius = px; matched.add('radius.full'); }
           else if (name.endsWith('border-width')) { borderWidth = px; matched.add('borderWidth'); }
         }
       }
@@ -164,11 +205,14 @@ export function importFromCss(cssText: string, baseState: DesignSystemState): Im
   }
 
   if (matched.size === 0) {
-    warnings.push('No recognized CSS token variables found. Expect :root / [data-theme="dark"] / @theme blocks.');
+    warnings.push('No recognized CSS token variables found. Expect :root, [data-theme="dark"], or @theme blocks.');
   }
 
-  const nextSm = matched.has('radius.sm') ? Math.round(smRadius) : matched.has('radius.md') ? Math.max(2, Math.round(mdRadius * 0.5)) : baseState.shape.radius.sm;
-  const nextLg = matched.has('radius.lg') ? Math.round(lgRadius) : matched.has('radius.md') ? Math.min(32, Math.round(mdRadius * 1.75)) : baseState.shape.radius.lg;
+  const mdInt = Math.round(mdRadius);
+  const nextSm = matched.has('radius.sm') ? Math.round(smRadius) : matched.has('radius.md') ? (mdInt === 0 ? 0 : Math.max(2, Math.round(mdInt * 0.5))) : baseState.shape.radius.sm;
+  const nextLg = matched.has('radius.lg') ? Math.round(lgRadius) : matched.has('radius.md') ? (mdInt === 0 ? 0 : Math.min(32, Math.round(mdInt * 1.75))) : baseState.shape.radius.lg;
+  const nextFull = matched.has('radius.full') ? Math.round(fullRadius) : baseState.shape.radius.full;
+  const importedCustomScale = matched.has('radius.sm') || matched.has('radius.lg');
 
   const state = sanitizeState({
     ...baseState,
@@ -179,9 +223,11 @@ export function importFromCss(cssText: string, baseState: DesignSystemState): Im
       borderWidth,
       radius: {
         ...baseState.shape.radius,
-        sm: Math.round(mdRadius) === 0 && !matched.has('radius.sm') ? 0 : nextSm,
-        md: Math.round(mdRadius),
-        lg: Math.round(mdRadius) === 0 && !matched.has('radius.lg') ? 0 : nextLg,
+        sm: nextSm,
+        md: mdInt,
+        lg: nextLg,
+        full: nextFull,
+        linked: importedCustomScale ? false : baseState.shape.radius.linked,
       },
     },
     exportOptions: {

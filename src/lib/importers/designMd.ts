@@ -1,4 +1,12 @@
-import { COLOR_ROLE_META, type ColorRoles, type DesignSystemState } from '../../types/tokens';
+import {
+  ALLOWED_BORDER_STYLES,
+  ALLOWED_ELEVATION_MODES,
+  COLOR_ROLE_META,
+  type BorderStyle,
+  type ColorRoles,
+  type DesignSystemState,
+  type ElevationMode,
+} from '../../types/tokens';
 import { normalizeHex } from '../color';
 import { sanitizeState } from '../sanitize';
 import { importFromCss } from './css';
@@ -16,9 +24,7 @@ function unquote(val: string): string {
   return t;
 }
 
-/**
- * Constrained YAML frontmatter parser tailored to DESIGN.md (zero deps, no eval).
- */
+/** Parses the subset of YAML frontmatter emitted in DESIGN.md. */
 export function importFromDesignMd(mdText: string, baseState: DesignSystemState): ImportResult {
   const matched: string[] = [];
   const warnings: string[] = [];
@@ -71,9 +77,18 @@ export function importFromDesignMd(mdText: string, baseState: DesignSystemState)
       const val = unquote(valRaw);
       if (key === 'name') { name = val; matched.push('name'); }
       else if (key === 'default_mode' && (val === 'light' || val === 'dark')) { mode = val; matched.push('mode'); }
-      else if (key === 'border_width') { borderWidth = Number.parseFloat(val); matched.push('borderWidth'); }
-      else if (key === 'border_style') { borderStyle = val as typeof borderStyle; matched.push('borderStyle'); }
-      else if (key === 'elevation') { elevation = val as typeof elevation; matched.push('elevation'); }
+      else if (key === 'border_width') {
+        const bw = Number.parseFloat(val);
+        if (Number.isFinite(bw) && bw >= 0) { borderWidth = bw; matched.push('borderWidth'); }
+      }
+      else if (key === 'border_style' && ALLOWED_BORDER_STYLES.includes(val as BorderStyle)) {
+        borderStyle = val as BorderStyle;
+        matched.push('borderStyle');
+      }
+      else if (key === 'elevation' && ALLOWED_ELEVATION_MODES.includes(val as ElevationMode)) {
+        elevation = val as ElevationMode;
+        matched.push('elevation');
+      }
       else if (key === 'css_prefix') { cssPrefix = val; matched.push('cssPrefix'); }
     } else if (indent === 2) {
       if (!valRaw) {

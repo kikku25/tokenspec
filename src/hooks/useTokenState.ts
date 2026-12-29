@@ -60,7 +60,7 @@ function loadInitialHydration(): InitialHydration {
     const fromHash = decodeStateFromHash(window.location.hash);
     clearUrlHash();
     if (fromHash) {
-      return { state: deep.mode ? { ...fromHash, mode: deep.mode } : fromHash, scene, exportFormat };
+      return { state: fromHash, scene, exportFormat };
     }
   }
 

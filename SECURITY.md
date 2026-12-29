@@ -5,7 +5,7 @@
 Please report security issues privately using GitHub Security Advisories at:
 https://github.com/kikku25/tokenspec/security/advisories/new
 
-Include a minimal reproduction (such as a crafted `#s=...` hash, import payload, or export name). We aim to acknowledge reports within 72 hours.
+Include a minimal reproduction (such as a malformed `#s=...` hash, import payload, or export name). We aim to acknowledge reports within 72 hours.
 
 ## Scope
 

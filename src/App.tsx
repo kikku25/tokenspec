@@ -94,9 +94,14 @@ export function App() {
 
   const handleShare = useCallback(async () => {
     const hash = encodeStateToHash(state);
-    const url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+    const params = new URLSearchParams(window.location.search);
+    params.delete('preset');
+    params.delete('mode');
+    const qs = params.toString();
+    const search = qs ? `?${qs}` : '';
+    const url = `${window.location.origin}${window.location.pathname}${search}${hash}`;
     try {
-      window.history.replaceState(null, '', hash);
+      window.history.replaceState(null, '', `${window.location.pathname}${search}${hash}`);
     } catch {
       // Ignore history restrictions in sandboxed environments.
     }
@@ -139,7 +144,7 @@ export function App() {
   const persistLibrary = useCallback((next: SavedSystemEntry[]): boolean => {
     const ok = saveLibrary(next);
     if (!ok) {
-      show('Could not save — browser storage limit reached (128 KB max)', 'warning');
+      show('Could not save: browser storage limit reached (128 KB max)', 'warning');
       return false;
     }
     setLibraryEntries(next);
@@ -421,7 +426,7 @@ export function App() {
         onDeleteEntry={(id) => persistLibrary(libraryEntries.filter((e) => e.id !== id))}
         onImportStates={(states) => {
           const added = states.map((s) => ({ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, savedAt: new Date().toISOString(), state: s }));
-          persistLibrary([...added, ...libraryEntries].slice(0, 25));
+          return persistLibrary([...added, ...libraryEntries].slice(0, 25));
         }}
         onNotify={show}
       />

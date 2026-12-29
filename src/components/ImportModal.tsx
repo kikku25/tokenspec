@@ -143,7 +143,7 @@ export function ImportModal({ isOpen, state, onClose, onApplyState }: ImportModa
           {tab === 'image' && (
             <div className="image-import-box">
               <p className="modal-hint">
-                Processed 100% locally in your browser via offscreen canvas — your screenshot or logo is never uploaded.
+                Processed locally in your browser via canvas; images are never uploaded.
               </p>
               <label className="image-dropzone">
                 <Upload size={18} aria-hidden="true" />
@@ -177,7 +177,7 @@ export function ImportModal({ isOpen, state, onClose, onApplyState }: ImportModa
                           key={sw.hex}
                           type="button"
                           aria-pressed={pickTarget === 'primary' ? isP : isA}
-                          className={`extracted-swatch ${isP ? 'is-primary' : isA ? 'is-accent' : ''}`}
+                          className={`extracted-swatch${isP ? ' is-primary' : ''}${isA ? ' is-accent' : ''}`}
                           onClick={() => {
                             if (pickTarget === 'primary') setSelectedPrimary(sw.hex);
                             else setSelectedAccent(sw.hex);

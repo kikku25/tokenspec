@@ -56,6 +56,7 @@ export function TopBar({
   onOpenCommands,
   onOpenShortcuts,
 }: TopBarProps) {
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform);
   return (
     <header className="studio-topbar">
       <div className="topbar-left">
@@ -86,7 +87,7 @@ export function TopBar({
         >
           <Search size={13} aria-hidden="true" />
           <span className="hide-mobile">Search…</span>
-          <kbd className="hide-mobile">⌘K</kbd>
+          <kbd className="hide-mobile">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
         </button>
       </div>
 

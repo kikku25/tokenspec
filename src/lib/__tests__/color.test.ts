@@ -31,7 +31,7 @@ describe('color utilities', () => {
     expect(formatRatio(4.5)).toBe('4.5:1');
   });
 
-  it('verifies every curated preset passes all WCAG contrast & soft-pill checks in light and dark modes', () => {
+  it('verifies every preset passes all WCAG contrast & soft-pill checks in light and dark modes', () => {
     for (const preset of PRESETS) {
       for (const mode of ['light', 'dark'] as const) {
         const audit = auditPalette(preset.palettes[mode], mode);

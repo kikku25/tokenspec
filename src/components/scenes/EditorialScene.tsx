@@ -38,11 +38,11 @@ export function EditorialScene({ state }: EditorialSceneProps) {
           </p>
 
           <blockquote className="ed-quote">
-            “Good design systems eliminate decisions that should never be made twice — for both humans and coding agents.”
+            “Good design systems settle repeated UI decisions once, for humans and coding agents alike.”
           </blockquote>
 
           <div className="sc-alert sc-alert-accent" role="note">
-            <span><strong>Tip:</strong> Switch between <em>Editorial</em>, <em>SaaS App</em>, and <em>DevTool</em> archetypes in the Palette/Shape inspector to test complete visual personalities.</span>
+            <span><strong>Tip:</strong> Switch between <em>Editorial</em>, <em>SaaS App</em>, and <em>DevTool</em> archetypes in the Palette tab to test complete visual personalities.</span>
           </div>
 
           <h3 id={`ed-tokens-${pfx}`} className="sc-h3">Token Contracts</h3>

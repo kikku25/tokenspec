@@ -23,6 +23,6 @@ npm run build
 ## Design & Code Principles
 
 - Keep the playground **isolated**: studio chrome uses `--studio-*` variables and sample cards use `--tok-*` variables.
-- Every curated preset in `src/data/presets.ts` must pass WCAG AA contrast targets in both Light and Dark modes (enforced by unit tests).
+- Every preset in `src/data/presets.ts` must pass WCAG AA contrast targets in both Light and Dark modes (enforced by unit tests).
 - Never render untrusted strings as raw HTML (`dangerouslySetInnerHTML`) or skip sanitizers (`src/lib/sanitize.ts`) in exporters.
 - Keep dependencies minimal and bundle static so GitHub Pages deployment works with zero backend.

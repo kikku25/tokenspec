@@ -170,7 +170,6 @@ function tokenizeJsonLine(line: string, lineIdx: number): ReactNode[] {
 function tokenizeMarkdownLines(lines: string[]): ReactNode[] {
   const result: ReactNode[] = [];
   let inFrontmatter = false;
-  let frontmatterClosed = false;
   let fenceLen = 0;
   let cssBuffer: string[] = [];
   let cssStartIdx = 0;
@@ -229,7 +228,6 @@ function tokenizeMarkdownLines(lines: string[]): ReactNode[] {
       content = [span('punct', line, `${i}-fm-open`)];
     } else if (inFrontmatter && line === '---') {
       inFrontmatter = false;
-      frontmatterClosed = true;
       content = [span('punct', line, `${i}-fm-close`)];
     } else if (inFrontmatter) {
       const idx = line.indexOf(':');
@@ -242,7 +240,7 @@ function tokenizeMarkdownLines(lines: string[]): ReactNode[] {
       } else {
         content = [span('value', line, `${i}-yl`)];
       }
-    } else if (frontmatterClosed && /^#{1,6}\s/.test(line)) {
+    } else if (!inFrontmatter && /^#{1,6}\s/.test(line)) {
       content = [span('heading', line, `${i}-h`)];
     } else if (line.startsWith('>')) {
       content = [span('comment', line, `${i}-bq`)];

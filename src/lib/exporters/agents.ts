@@ -19,7 +19,7 @@ export function generateAgentSnippet(
 
   const rules = [
     `- Read \`DESIGN.md\` before creating or editing any UI component.`,
-    `- Import and consume semantic tokens from \`${tokenFile}\` — never hardcode raw hex/rgb/hsl values.`,
+    `- Import and consume semantic tokens from \`${tokenFile}\`; never hardcode raw hex/rgb/hsl values.`,
     `- Geometry: \`radius-sm: ${state.shape.radius.sm}px\`, \`radius-md: ${state.shape.radius.md}px\`, \`radius-lg: ${state.shape.radius.lg}px\`, \`border-width: ${borderWidth}px\`.`,
     state.shape.elevation === 'none' && state.shape.borderStyle !== 'hard-offset'
       ? '- Strict flat elevation: no blurred drop shadows or glassmorphism.'
@@ -72,7 +72,7 @@ export function generateAgentSnippet(
     '',
     'Strict constraints:',
     rules,
-    `- Default to ${state.mode} mode and ensure seamless switching to the opposite mode.`,
+    `- Default to ${state.mode} mode and support switching cleanly to the opposite mode.`,
     '- Output clean, accessible semantic HTML with keyboard navigation and visible focus indicators.',
     '',
   ].join('\n');

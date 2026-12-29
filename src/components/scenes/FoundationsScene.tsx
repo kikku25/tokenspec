@@ -29,9 +29,9 @@ interface FoundationsSceneProps {
 const SPARKLINE_VALUES = [38, 54, 46, 72, 61, 88, 79, 95, 74, 86];
 
 const ACTIVITY_ITEMS = [
-  { id: '1', initials: 'NK', name: 'Nora Lindholm', action: 'updated surface contrast tokens', time: '2m ago', status: 'Merged', tone: 'success' as const },
-  { id: '2', initials: 'DM', name: 'Devon Morales', action: 'exported DESIGN.md to repo root', time: '18m ago', status: 'Spec', tone: 'accent' as const },
-  { id: '3', initials: 'SY', name: 'Sora Takahashi', action: 'flagged low contrast on warning pill', time: '1h ago', status: 'Review', tone: 'warning' as const },
+  { id: '1', initials: 'HP', name: 'Hannah Patel', action: 'updated surface contrast tokens', time: '2m ago', status: 'Merged', tone: 'success' as const },
+  { id: '2', initials: 'DC', name: 'David Chen', action: 'exported DESIGN.md to repo root', time: '18m ago', status: 'Spec', tone: 'accent' as const },
+  { id: '3', initials: 'SB', name: 'Sam Brooks', action: 'flagged low contrast on warning pill', time: '1h ago', status: 'Review', tone: 'warning' as const },
 ];
 
 export function FoundationsScene({ state, mode, onCopyHex }: FoundationsSceneProps) {
@@ -71,8 +71,7 @@ export function FoundationsScene({ state, mode, onCopyHex }: FoundationsScenePro
 
         <h1 className="sc-h1">{sanitizeSystemName(state.name)}</h1>
         <p className="sc-body sc-muted">
-          Ship consistent interfaces across humans and AI coding agents. Every border radius,
-          surface step, motion curve, and type ratio shown here compiles directly into{' '}
+          Keep spacing, radius, type, and contrast consistent across your app and coding agents. Every token shown here exports directly into{' '}
           <code className="sc-code">tokens.css</code>, <code className="sc-code">globals.css</code>, and{' '}
           <code className="sc-code">DESIGN.md</code>.
         </p>
@@ -111,7 +110,7 @@ export function FoundationsScene({ state, mode, onCopyHex }: FoundationsScenePro
 
         <ul className="sc-checklist">
           <li><span className="sc-check-dot" aria-hidden="true"><Check size={11} strokeWidth={3} /></span><span>Dual-mode OKLCH palettes &amp; scales</span></li>
-          <li><span className="sc-check-dot" aria-hidden="true"><Check size={11} strokeWidth={3} /></span><span>WCAG 2.2 &amp; APCA contrast guardrails</span></li>
+          <li><span className="sc-check-dot" aria-hidden="true"><Check size={11} strokeWidth={3} /></span><span>WCAG 2.2 &amp; APCA contrast checks</span></li>
           <li><span className="sc-check-dot" aria-hidden="true"><Check size={11} strokeWidth={3} /></span><span>DESIGN.md v2, shadcn/ui &amp; Tailwind v4</span></li>
         </ul>
 

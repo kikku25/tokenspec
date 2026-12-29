@@ -9,10 +9,7 @@ export interface ExtractedSwatch {
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
 
-/**
- * Deterministic seeded k-means palette extraction on an offscreen <canvas>.
- * 100% client-side — the image never leaves the user's browser.
- */
+/** Extracts a palette locally on an offscreen canvas; images are never uploaded. */
 export async function extractPaletteFromImageFile(file: File): Promise<ExtractedSwatch[]> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error('Unsupported image format. Use PNG, JPEG, WebP, or GIF.');

@@ -106,7 +106,7 @@ export function ExportPanel({
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => { setCopied(false); copyTimerRef.current = null; }, 1800);
     } else {
-      onNotify('Clipboard unavailable — select text to copy', 'warning');
+      onNotify('Clipboard unavailable; select text to copy', 'warning');
     }
   };
 
